@@ -12,6 +12,8 @@ import com.beca2026.course.repositories.UserRepository;
 import com.beca2026.course.services.exceptions.DataBaseException;
 import com.beca2026.course.services.exceptions.ResourceNotFoundException;
 
+import jakarta.persistence.EntityNotFoundException;
+
 @Service
 public class UserService {
 
@@ -33,7 +35,6 @@ public class UserService {
 
 	public void delete(Long id) {
 	    if (!repository.existsById(id)) {
-	        throw new ResourceNotFoundException(id);
 	    }
 	    try {
 	        repository.deleteById(id);
@@ -43,11 +44,15 @@ public class UserService {
 	}
 
 	public User update(Long id, User obj) {
-		User entity = repository.findById(id)
-		        .orElseThrow(() -> new ResourceNotFoundException(id));
-		updateData(entity, obj);
-		return repository.save(entity);
-	}
+		try {
+			User entity = repository.findById(id)
+		    .orElseThrow(() -> new ResourceNotFoundException(id));
+			updateData(entity, obj);
+			return repository.save(entity);
+		} catch (EntityNotFoundException e) {
+	        throw new ResourceNotFoundException(id);
+		}
+}
 
 	private void updateData(User entity, User obj) {
 		entity.setName(obj.getName());
